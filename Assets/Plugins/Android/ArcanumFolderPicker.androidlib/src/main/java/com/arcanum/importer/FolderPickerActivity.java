@@ -183,6 +183,6 @@ public final class FolderPickerActivity extends Activity {
 
     private void fail(String message) {
         send("OnImportError", message);
-        finish();
+        runOnUiThread(this::finish);
     }
 }
