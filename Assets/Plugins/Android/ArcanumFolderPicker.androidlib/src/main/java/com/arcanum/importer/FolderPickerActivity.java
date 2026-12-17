@@ -9,7 +9,7 @@ import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
 import android.util.Log;
 
-import com.unity3d.player.UnityPlayer;
+import java.lang.reflect.Method;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -178,11 +178,31 @@ public final class FolderPickerActivity extends Activity {
     }
 
     private void send(String method, String message) {
-        UnityPlayer.UnitySendMessage(CALLBACK_OBJECT, method, message == null ? "" : message);
+    try {
+        Class<?> unityPlayer = Class.forName(
+            "com.unity3d.player.UnityPlayer"
+        );
+
+        Method sendMessage = unityPlayer.getMethod(
+            "UnitySendMessage",
+            String.class,
+            String.class,
+            String.class
+        );
+
+        sendMessage.invoke(
+            null,
+            CALLBACK_OBJECT,
+            method,
+            message == null ? "" : message
+        );
+
+    } catch (Exception e) {
+        Log.e(TAG, "Erreur de communication avec Unity", e);
+    }
     }
 
     private void fail(String message) {
         send("OnImportError", message);
         runOnUiThread(this::finish);
     }
-}
